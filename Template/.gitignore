@@ -1,0 +1,9 @@
+# Pipeline output: regenerated on every run.
+fastlane/raw-screenshots/
+fastlane/screenshots/
+fastlane/report.xml
+fastlane/test_output/
+build/
+
+xcuserdata/
+.bundle/
