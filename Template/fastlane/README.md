@@ -23,6 +23,8 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Capture the app's screens and frame them, in every language
 
+Option: style (sober, human or bold; default bold)
+
 ### ios capture
 
 ```sh
@@ -39,7 +41,7 @@ Capture the app's screens and frame them, in every language
 
 2. Render the App Store pages from the raw captures, at their exact pixel sizes
 
-Option: languages (comma separated, default every captured language)
+Options: style (sober, human or bold; default bold), languages (comma separated, default every captured one)
 
 ### ios upload
 

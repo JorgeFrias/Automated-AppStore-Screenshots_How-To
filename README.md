@@ -28,6 +28,22 @@ bundle exec fastlane screenshots
 
 ![What the template renders, in English and Spanish](img/template-output.jpg)
 
+### Three styles, same captures
+
+The design is just code, so a new look is a new view, not a new set of files. The template has three, all made from
+the same captures and the same translations. Pick one with `bundle exec fastlane frame style:sober` (or `human`,
+`bold`).
+
+**Sober**, in the spirit of Linear and Notion: one phone, two sentences, nothing else.
+
+![The sober style](img/style-sober.jpg)
+
+**Human**, in the spirit of Atoms: serif type, soft shapes, and a phone sitting across two pages.
+
+![The human style](img/style-human.jpg)
+
+**Bold** is the one at the top: one landscape across every page, tilted phones, and the app's views popping out.
+
 ## The idea
 
 **Screenshots are just another view.** I already build complex interfaces in SwiftUI that adapt to every language
@@ -98,7 +114,8 @@ Two rules keep this reliable:
 ### 2. Design the pages in SwiftUI
 
 [`Frames`](Template/Frames/) is a second app in the same project. It's where the design work happens, the work you
-would do in Photoshop or Figma, in [`Pages.swift`](Template/Frames/Pages.swift):
+would do in Photoshop or Figma. Each style is a file in [`Frames/Styles`](Template/Frames/Styles/). This is page 3
+of the bold one:
 
 ```swift
 Headline(AttributedString(localized: "Know every **climb**", table: "Frames"))
