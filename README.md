@@ -1,6 +1,5 @@
 # Automated App Store Screenshots
 
-[![Screenshots](https://github.com/JorgeFrias/Automated-AppStore-Screenshots_How-To/actions/workflows/screenshots.yml/badge.svg)](https://github.com/JorgeFrias/Automated-AppStore-Screenshots_How-To/actions/workflows/screenshots.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **App Store screenshots written in SwiftUI.** You design them as views, translate them with your app's own
