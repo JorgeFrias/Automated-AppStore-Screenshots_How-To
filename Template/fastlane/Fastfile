@@ -21,9 +21,10 @@ default_platform(:ios)
 
 platform :ios do
   desc "Capture the app's screens and frame them, in every language"
-  lane :screenshots do
+  desc "Option: style (sober, human or bold; default bold)"
+  lane :screenshots do |options|
     capture
-    frame
+    frame(style: options[:style])
   end
 
   desc "1. Capture the app's screens with the snapshot UI tests (settings in the Snapfile)"
@@ -32,7 +33,7 @@ platform :ios do
   end
 
   desc "2. Render the App Store pages from the raw captures, at their exact pixel sizes"
-  desc "Option: languages (comma separated, default every captured language)"
+  desc "Options: style (sober, human or bold; default bold), languages (comma separated, default every captured one)"
   lane :frame do |options|
     languages = options[:languages]&.split(",") || Dir.children(RAW).select { |name| File.directory?(File.join(RAW, name)) }.sort
     UI.user_error!("No captures in #{RAW}: run `fastlane capture` first") if languages.empty?
@@ -50,7 +51,7 @@ platform :ios do
       # --console-pty streams the app's output and waits for it to quit, which it does once every page is written.
       log = sh("xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", DEVICE, FRAMES_BUNDLE_ID,
                "-AppleLanguages", "(#{language})", "-AppleLocale", language,
-               "-RawScreenshots", RAW, "-FramesRender", output, log: false)
+               "-RawScreenshots", RAW, "-FramesRender", output, "-FramesStyle", options[:style] || "bold", log: false)
       failed = log.lines.grep(/FramesRender: failed/)
       UI.user_error!("#{language}:\n#{failed.join}") unless failed.empty?
       UI.success("#{language}: #{log.scan('FramesRender: wrote').count} screenshots")
