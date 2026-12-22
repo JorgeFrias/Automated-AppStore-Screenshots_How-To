@@ -1,139 +1,188 @@
-# Automated AppStore Screenshots - How To
-This repo is a guide on how to create beautiful AppStore screenshots fully automated, with a localizable approach, without external tools.
+# Automated App Store Screenshots
 
-**I’m building the App Store screenshots for my app, [Pocket Pass Manager](https://apps.apple.com/us/app/pocket-pass-manager/id1563839314), completely with SwiftUI.** And oh boy **it’s the best thing I have ever made.**
+[![Screenshots](https://github.com/JorgeFrias/Automated-AppStore-Screenshots_How-To/actions/workflows/screenshots.yml/badge.svg)](https://github.com/JorgeFrias/Automated-AppStore-Screenshots_How-To/actions/workflows/screenshots.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Pocket Pass Manager AppStore Screenshots](img/ppm-scrrenshots-hero.jpg)
+**App Store screenshots written in SwiftUI.** You design them as views, translate them with your app's own
+translations, and render them at the exact App Store sizes, in every language, with one command. No Photoshop, no
+Figma, no online tool.
 
-## Motivation
+I build every App Store screenshot of [Pocket Pass Manager](https://apps.apple.com/us/app/pocket-pass-manager/id1563839314)
+this way: **14 languages, 3 device sizes, 10 pages each. That's 420 screenshots per release, and none of them made by
+hand.** Oh boy, it's the best thing I have ever built.
 
-**A tweet took me on a rabbit hole for the past week.** A developer was posting their new very impressive screenshots, made with an online free tool. [Here is the tweet in question](https://twitter.com/SebastianRoehl/status/1618174959267840000) (the app looks amazingly good, I may add).
+![Pocket Pass Manager App Store screenshots](img/ppm-scrrenshots-hero.jpg)
 
-This post is because I tried the posted tool, and it was equally bad.
+This repo has two things:
 
-**My problem with screenshots has been always quality vs. time.** I know how to make impressive ones, but takes me ages, and I also know how to make fast ones but the result is crappy at best.
+- **This guide:** the idea, how the pipeline works, and the weird problems I had to solve along the way.
+- **[A template](Template/) you can clone:** a small sample app plus the whole pipeline. Run one command and you
+  get framed screenshots in English and Spanish. Then swap in your own app.
 
-> I'm referring to screenshots with device bezels and some design. 
-> 
-> You can automate the basic screenshots with `fastlane`, but on today's App Store that's not competitive enough.
+```sh
+git clone https://github.com/JorgeFrias/Automated-AppStore-Screenshots_How-To.git
+cd Automated-AppStore-Screenshots_How-To/Template
+bundle install
+bundle exec fastlane screenshots
+```
 
-Let me discuss the alternatives (I have used):
+![What the template renders](img/template-output.png)
 
-## High quality + high time
-I know how to build great screenshots, I'm proficient on Adobe Illustrator, and I can do very cool stuff from the ground up, but this is not by any means scalable.
+## The idea
 
-Illustrator (or similar design programs) don't work for small teams or solo developers:
+**Screenshots are just another view.** I already build complex interfaces in SwiftUI that adapt to every language
+and every screen size. So why was I designing screenshots in a completely different tool, one language at a time?
 
-* **Languages.** Once you start introducing different languages the number of files you need to keep updated is just enormous.
-* **New features.** When you add a new feature it’s a day of work at least, as you need to add the same screen to a bunch of language files and paste the translations in.
-* **Changes on layout.** Even more headache if you start changing the overall design, you need to propagate the changes or start over.
-* **UI tweaks and changes to the app.** Even worst I constantly tweak my apps' UI. But updating the screenshots because a button changed name, is just not worth it. 
+So I used SwiftUI to lay out the screenshots too, and made the pipeline do the rest:
 
-And thus, good screenshots are always outdated. Only large teams with designers on hand (or poor interns) can manage to keep the screenshots updated, and even they rarely do.
+```mermaid
+flowchart LR
+    A[Your app] -->|"1. capture<br/>snapshot UI tests"| B["raw-screenshots/<br/>one folder per language"]
+    B -->|"2. frame<br/>Frames app, SwiftUI"| C["screenshots/<br/>App Store pages"]
+    C -->|"3. upload<br/>fastlane deliver"| D[App Store Connect]
+```
 
-This is the way I have done screenshots for the [Reliby app](https://apps.apple.com/es/app/reliby-glasses-try-on/id1499175958?l=en), and is an absolute pain. Still, not all languages the app supports have screenshots, and updates are deferred until more substantial changes pile up, it just takes too much time.
+1. **Capture.** `fastlane snapshot` runs a UI test that walks through the app and takes the plain screens, in every
+   language.
+2. **Frame.** A second app, *Frames*, places those screens inside a device frame, with a background and a
+   headline. It's plain SwiftUI, and its captions are translated in a String Catalog like any other app.
+3. **Upload.** `fastlane deliver` sends the finished pages to App Store Connect.
 
-## Low quality + low time
-Automate everything with Fastlane! [Fastlane Frameit](https://docs.fastlane.tools/actions/frameit/) can add device bezels to the screenshots and also add texts on top. 
+When the app changes, I run one command again. When the design changes, I edit a SwiftUI view and run it again. That's
+the whole workflow.
 
-You can supply plain text files translated to different languages to enjoy localized texts and screenshots. 
+## Why I did it
 
-A win win, for small teams and solo developers. But the quality and design options leave a lot to be desired.
+**A tweet took me down a rabbit hole for a week.** A developer posted their very impressive new screenshots, made
+with a free online tool. I tried the tool, and I hit the same wall as always.
 
-I used this approach for [Pocket Pass Manager](https://apps.apple.com/us/app/pocket-pass-manager/id1563839314), as it is a passion project. 
+**My problem with screenshots has always been quality vs. time.** I know how to make impressive ones, but it takes me
+ages. I also know how to make fast ones, but the result is crappy at best. These are the options I had used:
 
-But it bothers me a lot because I put a lot of care in making this app perfect. And I cannot make the screenshots perfect because it would take me way more time than coding the app, and so I'm stuck with a bad presentation to a great app... AAAAARRRGGG! -exhales in desperation-.
+| | Quality | Time | The catch |
+| :--- | :---: | :---: | :--- |
+| **Illustrator / Figma** | High | High | Every language is another copy of the file. Every new feature, layout change or renamed button means updating all of them by hand. |
+| **fastlane frameit** | Low | Low | Fully automated and localized, but the design options leave a lot to be desired. |
+| **Online tools** | Medium | Medium | Lovely for one language. Then localization turns into clicking through duplicated projects again, inside someone else's templates. |
+| **SwiftUI (this)** | High | Low | The setup takes an afternoon. After that, it's one command. |
 
-## Medium quality + medium time
-This is the realm of online tools! I'm sure there are hundreds, with their own advantages and tradeoffs, as well as pricing. 
+With Illustrator, screenshots were always out of date, because updating them in every language was never worth it.
+Only big teams with designers on hand (or poor interns) can keep them up to date, and even they rarely do.
 
-> I also know that I know around none of them. So leave me alone in the comments, as all of this is just to show you an alternative, later on the post.
+With frameit, I had an app I had put a lot of care into, and screenshots I couldn't make look as good, because doing
+it properly would take longer than coding the app. AAAAARRRGGG! *(exhales in desperation)*
 
-The tweet that started my journey to screenshots spoke about [AppMockUp](https://app-mockup.com). It's an amazing tool, you can build very beautiful stuff there, and it's also free. 
+What I wanted was simple: **write a command in the terminal, and forget about it.**
 
-I did built a whole new design for Pocket Pass Manager there on just a few minutes with amazing results.
+## How it works
 
-But the dream rapidly became a nightmare when I started the localization process. 
+The [template](Template/) has all of this working. Here is what each piece does and why.
 
-It became the same process as with Illustrator, everything done clicking here and there while duplicating the project. Any future updates would take the same time, as doing it on Illustrator.
+### 1. Capture the screens
 
-All these tools also come with restrictions on layout design, as you are forced to use their templates, you cannot let your imagination fly.
+A UI test target, `SampleAppSnapshots`, opens the app and calls `snapshot("01-List")` on each screen worth
+showing. `fastlane snapshot` runs it once per language from the [`Snapfile`](Template/fastlane/Snapfile) and saves
+`raw-screenshots/<language>/<device>-01-List.png`.
 
-I know other tools exists that also help with the localization process. But still they don't fit on my ideal work pipeline: write a command on the terminal and forget about it.
+These raw captures are only the app's screens, so they don't go to the App Store. That's why the Snapfile writes them
+to `raw-screenshots/` and not to `screenshots/`.
 
-## A new way: High quality + low time
-This journey took me to rediscover myself, to rethink about my life goals, and to **devise a whole new paradigm to build the screenshots, and I'm writing this so I can illuminate your journey too.**
+Two rules keep this reliable:
 
-**What if I used SwiftUI to create the screenshots?** Just as I can build complex interfaces in a declarative way (interfaces that scale and adapt to different languages and device sizes). 
+- **Navigate by accessibility identifier, never by text.** `app.buttons["trail.eagle-point"]` works in Spanish,
+  Japanese, and any language I add next year. `app.buttons["Eagle Point Summit"]` only works until someone translates
+  it.
+- **Use demo data that's the same on every run.** The app shows fixed, fictional content in screenshot runs, so
+  every capture looks the same and no real account or brand shows up.
 
-I could use the same SwiftUI to build the screenshots, and capture them (render them) with Fastlane, as the regular "raw screenshots" I capture for [Reliby](https://apps.apple.com/es/app/reliby-glasses-try-on/id1499175958?l=en) and [Pocket Pass Manager](https://apps.apple.com/us/app/pocket-pass-manager/id1563839314)!
+### 2. Design the pages in SwiftUI
 
-**Using SwiftUI to frame and layout your app's screenshots.** Here is the pipeline:
+[`Frames`](Template/Frames/) is a second app in the same project. It's where the design work happens, the work you
+would do in Photoshop or Figma. Each page is a view:
 
-### 1. Capturing your app screenshots
-These are the app screens, nothing else, just as if you took screenshots on the simulator.
-1. Set up `Fastlane Snapshots`, [here are the docs.](https://docs.fastlane.tools/actions/snapshot/)
-2. On the `Snapfile` change the output directory to `raw-screenshots`.
-3. On the `Snapfile` select the languages and devices.
+```swift
+FeaturePage(title: String(localized: "Every detail before you go"),
+            subtitle: String(localized: "Distance, elevation and time at a glance."),
+            palette: .dusk, screen: raw.image("02-Detail"))
+```
 
-    > The devices won't represent the final size of the screenshots for the App Store. For example I only use an iPhone 14 pro, and use that device framed for all screenshot sizes.
+- **Translations:** captions come from a String Catalog, so they go through the same translation workflow as the
+  app. A new language is a new column, not a new design file.
+- **Long languages:** headlines wrap and shrink instead of getting cut off. German and Finnish get checked by the
+  layout, not by me squinting at 14 files.
+- **The device frame is drawn in code** ([`DeviceFrame.swift`](Template/Frames/DeviceFrame.swift)), so it's sharp at
+  any size and there's no Apple artwork to license or keep updated.
+- **Run the Frames app** and you get every page side by side in a gallery. That's my design canvas, with SwiftUI
+  previews for free.
 
-### 2. The Frames project
-Now we will create a project, an app where the real magic happens, where we create the layouts for the App Store screenshots.
+### 3. Render them at the exact App Store size
 
-1. Create a new Xcode project, a SwiftUI app called `Frames`, I recommend in the same `workspace`.
-2. On the project `Build Phases` add the `raw-screenshots` folder previously created. 
-  
-    Leave unchecked `copy items if needed`. So when you update the raw screenshots, they will be updated on the `Frames` app also.
-3. Now is creativity time, create different views and designs for the screenshots. Remember this is the layout people will see on the App Store.
-  
-    I created a `FramedIPhoneView.swift` so I can provide an `Image` and it will be framed, reusing it in most other views.
-   
-    Make sure the screenshot views work at least on the required App Store sizes *(right now iPhone 14 Plus and iPhone 8 Plus)*.
-4. Remember to use localization for the texts you use.
-5. Use the images on `raw-screenshots` for the app.
-   
-   You can use the current locale to know which language path to use, or the fastlane arguments. 
-  
-    This is how you access the image for a given language `UIImage(named: "raw-screenshots/\(lang)/iPhone 14 Pro-ScreenshotName.png"`
-6. Setup a new `Fastlane Snapshots` for the `Frames` project.
-   
-   Set up as snapshots output the main app's `screenshots` folder, so you can use `fastlane deliver` to upload your new screenshots.
+This is the part I'm proudest of. The obvious way to get the final PNGs is a second UI test that screenshots the Frames
+app. I did that at first. But then the simulator decides the image size, and you need one simulator per App Store
+size.
 
-    You can instantiate the views directly from the `Snapshot UITests`, or on the `ContentView` by passing arguments to the app during the test set up: 
-    
-    ```Swift
-    // Add args
-    app.launchArguments.append("hero-screen")
+Instead, Frames draws each page **off screen** with SwiftUI's `ImageRenderer`, at scale 1, at exactly the pixel size
+the App Store asks for, and writes the PNG itself:
 
-    // Read args
-    if ProcessInfo.processInfo.arguments.contains("hero-screen") { ... }
-    ```
+```swift
+let renderer = ImageRenderer(content: pages.page(number).frame(width: 1320, height: 2868))
+renderer.scale = 1
+renderer.proposedSize = ProposedViewSize(width: 1320, height: 2868)
+try renderer.uiImage?.pngData()?.write(to: url)
+```
 
-    Remember to hide the status bar and navigation bar on the `ContentView`:
+The `frame` lane launches Frames with `simctl` once per language, passing the language and two folders: where the raw
+captures are and where to write the pages. Frames renders every page, prints what it wrote, and quits. Because a
+Simulator app can read and write the Mac's disk, nothing is copied into the app bundle, and new captures never need
+a rebuild.
 
-    ```Swift
-    var body: some View {
-        ...
-    }
-    .statusBar(hidden: true)
-    .persistentSystemOverlays(.hidden)
-    ```
+**Any simulator renders every size.** In Pocket Pass Manager, that's how I make screenshots for a display size I can't
+even capture from the simulator (more on that below).
 
-**That's it!**
+### 4. Upload
 
-When you want to create/update the screenshots, just run the `fastlane snapshot` command for the main app, and then the same for the `Frames` app.
+`bundle exec fastlane upload` runs `deliver` with only the screenshots. It works out the device from the image size,
+and the order from the file name.
 
-When you want to tweak them, just edit the views on the `Frames` project and run it again, it's that simple.
+## The weird problems
 
-Here are the advantages:
-* **Languages.** Support all languages your app supports, under the same translations pipeline. As the layout is build by SwiftUI it will always look good, and you can test for shorter and larger languages.
-* **New features.** When you add a new feature it’s just adding a new screen to the frames app, reusing layout or not. 
-* **Changes on layout.** This changes are declared on SwiftUI and propagated to all languages.
-* **Changes to the app.** Any changes to the UI can be easily incorporated to the screenshots.
-  
-The setup process might be a pain, but it's barely more than doing it on Illustrator for just one language, and it's waaaaay more scalable with very similar results.
+Most of the work was in the details. These are the ones that took me longest, and how I got past them.
 
-Right now each time I update any minor UI element, I can just update the screenshots without doing more work than a couple of commands on the terminal. 
+**A screen the simulator can't capture.** The iPhone Duo has two displays, and the App Store wants screenshots of both.
+`simctl` and XCUITest have no way to unfold the simulator, so I drive the hinge from the lane with
+[hinge](https://github.com/artemnovichkov/hinge), which uses private simulator APIs. Then `fastlane snapshot` turned
+out to relaunch the Simulator app, which folds the phone again, so that lane runs `xcodebuild` itself and files the
+PNGs the same way snapshot does.
 
-**For me this is mind blowing, I hope I can help you get rid of headaches too!**
+**XCUITest photographs the wrong display.** `XCUIScreen.main` is the outer display even while it's off. I changed the
+snapshot helper to capture the screen the app's window is actually on. Landscape captures come back as portrait pixels
+plus an orientation flag, so the helper redraws them upright. On top of that, the simulator renders the inner display
+one pixel short, so the lane resamples to Apple's exact size.
+
+**Sizes without a simulator.** Rendering off screen at the App Store's pixel size (step 3) means every screenshot set
+comes from one simulator, whatever its own screen size.
+
+**A 30-minute run that took hours.** Under a US-ASCII locale, xcpretty crashed on translated test output. fastlane
+read that as a failed run and retried every language. Two lines at the top of the Fastfile force UTF-8 for fastlane
+and every child process.
+
+**One broken capture shouldn't cost every language.** If a raw screen is missing, Frames falls back to the English
+one, then to an obvious grey placeholder. The run finishes, and the gap is easy to spot.
+
+## In production
+
+[Pocket Pass Manager](https://apps.apple.com/us/app/pocket-pass-manager/id1563839314) uses this pipeline for every
+release:
+
+- **14 languages**, from English to Japanese, Simplified Chinese and Turkish
+- **3 sets:** 6.9" iPhone, iPhone Duo folded, and iPhone Duo unfolded, each at Apple's exact pixel size
+- **10 pages per set**, with layouts ranging from a single phone to an unfolded phone on its side, a widget on a home
+  screen mock-up, and StandBy
+- a seeded demo vault with a fictional person and fictional services, so no real brand ever shows up
+
+When I tweak a button in the app, I update the App Store screenshots with a couple of commands in the terminal.
+**For me this is mind-blowing, and I hope it saves you some headaches too!**
+
+## License
+
+[MIT](LICENSE). `SnapshotHelper.swift` comes from [fastlane](https://github.com/fastlane/fastlane), also MIT.
