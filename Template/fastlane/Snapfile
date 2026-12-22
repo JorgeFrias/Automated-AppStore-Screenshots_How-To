@@ -1,0 +1,25 @@
+# Step 1: raw captures of the app, one folder per language. Frames turns them into the App Store pages.
+
+# Any iPhone works: Frames renders the final size itself. A 6.9" one keeps the captures sharp.
+devices([ENV.fetch("SCREENSHOT_DEVICE", "iPhone 18 Pro Max")])
+
+# Every language here is captured, then framed. Add the app's translations first.
+languages([
+  "en-US",
+  "es-ES",
+])
+
+project("./Template.xcodeproj")
+scheme("SampleAppSnapshots")
+
+# Not fastlane/screenshots: these are the screens, not what the App Store gets.
+output_directory("./fastlane/raw-screenshots")
+clear_previous_screenshots(true)
+
+# Light mode on every run, whatever the simulator was left in.
+dark_mode(false)
+
+# 9:41, full battery and signal.
+override_status_bar(true)
+
+number_of_retries(1)

@@ -1,0 +1,196 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "Distance, climb and time for every trail, at a glance.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distancia, desnivel y tiempo de cada ruta, de un vistazo."
+          }
+        }
+      }
+    },
+    "Easy strolls to **summit days**": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De paseos fáciles a **días de cumbre**"
+          }
+        }
+      }
+    },
+    "Easy strolls to summit days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De paseos fáciles a días de cumbre."
+          }
+        }
+      }
+    },
+    "Every detail before you go.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los detalles antes de salir."
+          }
+        }
+      }
+    },
+    "Every detail, **before you go**": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los detalles, **antes de salir**"
+          }
+        }
+      }
+    },
+    "Every detail, *before you go*": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los detalles, *antes de salir*"
+          }
+        }
+      }
+    },
+    "Every trail is rated, so you can pick your pace.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada ruta indica su dificultad, para que elijas tu ritmo."
+          }
+        }
+      }
+    },
+    "Find your **next trail**": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra tu **próxima ruta**"
+          }
+        }
+      }
+    },
+    "Find your next trail.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra tu próxima ruta."
+          }
+        }
+      }
+    },
+    "From easy strolls *to summit days*": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De paseos fáciles *a días de cumbre*"
+          }
+        }
+      }
+    },
+    "Know every **climb**": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce cada **subida**"
+          }
+        }
+      }
+    },
+    "Know every *climb*": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce cada *subida*"
+          }
+        }
+      }
+    },
+    "Know every climb.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce cada subida."
+          }
+        }
+      }
+    },
+    "Made with SwiftUI": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho con SwiftUI"
+          }
+        }
+      }
+    },
+    "See the elevation profile before you lace up.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira el perfil de altitud antes de atarte las botas."
+          }
+        }
+      }
+    },
+    "Six hand-picked hikes, and everything you need to know.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seis rutas escogidas, con todo lo que necesitas saber."
+          }
+        }
+      }
+    },
+    "Small trails, *big days.*": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rutas pequeñas, *grandes días.*"
+          }
+        }
+      }
+    },
+    "The *hiking* app for your weekends": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app de *senderismo* para tus fines de semana"
+          }
+        }
+      }
+    },
+    "Zero design files": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cero archivos de diseño"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+# The whole pipeline:
+#
+#   bundle exec fastlane screenshots   capture + frame, every language
+#   bundle exec fastlane capture       1. the app's screens  → fastlane/raw-screenshots/<language>/
+#   bundle exec fastlane frame         2. App Store pages    → fastlane/screenshots/<language>/
+#   bundle exec fastlane upload        3. to App Store Connect (replaces the screenshots there)
+
+# simctl parses `xcrun simctl list` in the default external encoding: without UTF-8 it fails on non-ASCII device names.
+Encoding.default_external = Encoding::UTF_8
+# Child processes need it too. Under a US-ASCII locale xcpretty crashes on translated test output, snapshot reads
+# that as a failed run and retries every language: a 10-minute run takes hours.
+ENV["LANG"] = ENV["LC_ALL"] = "en_US.UTF-8"
+
+ROOT = File.expand_path("..", __dir__)
+RAW = File.join(ROOT, "fastlane/raw-screenshots")
+FRAMED = File.join(ROOT, "fastlane/screenshots")
+DEVICE = ENV.fetch("SCREENSHOT_DEVICE", "iPhone 18 Pro Max")
+FRAMES_BUNDLE_ID = "com.example.trailhead.frames"
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Capture the app's screens and frame them, in every language"
+  desc "Option: style (sober, human or bold; default bold)"
+  lane :screenshots do |options|
+    capture
+    frame(style: options[:style])
+  end
+
+  desc "1. Capture the app's screens with the snapshot UI tests (settings in the Snapfile)"
+  lane :capture do
+    capture_screenshots
+  end
+
+  desc "2. Render the App Store pages from the raw captures, at their exact pixel sizes"
+  desc "Options: style (sober, human or bold; default bold), languages (comma separated, default every captured one)"
+  lane :frame do |options|
+    languages = options[:languages]&.split(",") || Dir.children(RAW).select { |name| File.directory?(File.join(RAW, name)) }.sort
+    UI.user_error!("No captures in #{RAW}: run `fastlane capture` first") if languages.empty?
+
+    derived = File.join(ROOT, "build/frames")
+    sh("xcodebuild", "build", "-project", File.join(ROOT, "Template.xcodeproj"), "-scheme", "Frames",
+       "-destination", "platform=iOS Simulator,name=#{DEVICE}", "-derivedDataPath", derived, "-quiet")
+    sh("xcrun", "simctl", "boot", DEVICE) { |_status, _result| } # Already booted is fine.
+    sh("xcrun", "simctl", "bootstatus", DEVICE, "-b")
+    sh("xcrun", "simctl", "install", DEVICE, File.join(derived, "Build/Products/Debug-iphonesimulator/Frames.app"))
+
+    languages.each do |language|
+      output = File.join(FRAMED, language)
+      FileUtils.rm_rf(output)
+      # --console-pty streams the app's output and waits for it to quit, which it does once every page is written.
+      log = sh("xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", DEVICE, FRAMES_BUNDLE_ID,
+               "-AppleLanguages", "(#{language})", "-AppleLocale", language,
+               "-RawScreenshots", RAW, "-FramesRender", output, "-FramesStyle", options[:style] || "bold", log: false)
+      failed = log.lines.grep(/FramesRender: failed/)
+      UI.user_error!("#{language}:\n#{failed.join}") unless failed.empty?
+      # No "finished" line means Frames stopped part-way (a crash, say), so some pages are missing.
+      UI.user_error!("#{language}: Frames stopped before writing every page:\n#{log.lines.last(20).join}") unless log.include?("FramesRender: finished")
+      UI.success("#{language}: #{log.scan('FramesRender: wrote').count} screenshots")
+    end
+  end
+
+  desc "3. Upload the framed screenshots to App Store Connect, replacing the ones there"
+  desc "Needs App Store Connect credentials: https://docs.fastlane.tools/app-store-connect-api/"
+  lane :upload do
+    upload_to_app_store(
+      screenshots_path: FRAMED,
+      overwrite_screenshots: true,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      run_precheck_before_submit: false
+    )
+  end
+end
