@@ -17,15 +17,15 @@ You need Xcode 16 or later and an iPhone simulator. The default is `iPhone 18 Pr
 
 | Path | What it is |
 | :--- | :--- |
-| `SampleApp/` | Trailhead, the app being screenshotted. Demo data only, translated with a String Catalog. |
+| `SampleApp/` | Trailhead, the app being screenshotted. Demo data only, translated with a String Catalog. Frames compiles these files too (all but `TrailheadApp.swift`), so its pages can show the app's real views. |
 | `SampleAppSnapshots/` | The snapshot UI test: it navigates the app and calls `snapshot("01-List")`. Uses fastlane's `SnapshotHelper.swift`. |
-| `Frames/` | The screenshot designer. `Pages.swift` is where the layouts live, and `ScreenshotRenderer.swift` turns them into PNGs. |
+| `Frames/` | The screenshot designer. `Pages.swift` is the scene the pages are cut from, `Frames.xcstrings` holds the captions, and `ScreenshotRenderer.swift` turns the pages into PNGs. |
 | `fastlane/` | `Snapfile` (devices and languages), `Fastfile` (the `capture`, `frame`, `screenshots` and `upload` lanes). |
 
 ## The lanes
 
 ```
-capture   SampleAppSnapshots on the simulator      → fastlane/raw-screenshots/<language>/<device>-01-List.png
+capture   SampleAppSnapshots on the simulator      → fastlane/raw-screenshots/<language>/<device>-01-List.png …
 frame     Frames, launched once per language       → fastlane/screenshots/<language>/iPhone 6.9-01.png
 upload    upload_to_app_store, screenshots only     → App Store Connect
 ```
@@ -37,8 +37,10 @@ upload    upload_to_app_store, screenshots only     → App Store Connect
 1. **Your app.** Add a UI test target like `SampleAppSnapshots` to your project, with `SnapshotHelper.swift`, and
    take a `snapshot("NN-Name")` of each screen. Navigate by accessibility identifier, not by text, so the same
    test works in every language. Point `project` and `scheme` in the `Snapfile` at it.
-2. **Your languages.** List them in the `Snapfile`, and translate the captions in `Frames/Localizable.xcstrings`.
-3. **Your design.** Edit `Frames/Pages.swift`. Run the Frames scheme to see every page in a gallery. Add
+2. **Your languages.** List them in the `Snapfile`, and translate the captions in `Frames/Frames.xcstrings`. Words in
+   `**bold**` are drawn in the accent color.
+3. **Your design.** Edit `Frames/Pages.swift`. To show your app's real views in the pages, add your view files to
+   the Frames target too (or import them from a Swift package). Run the Frames scheme to see every page in a gallery. Add
    `-RawScreenshots /path/to/Template/fastlane/raw-screenshots` to the scheme's launch arguments to design with
    your real captures.
 4. **More sizes.** Add a case to `ScreenshotSet` (an iPad, say) with its pixel size. The renderer draws every set

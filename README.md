@@ -26,7 +26,7 @@ bundle install
 bundle exec fastlane screenshots
 ```
 
-![What the template renders](img/template-output.png)
+![What the template renders, in English and Spanish](img/template-output.jpg)
 
 ## The idea
 
@@ -98,20 +98,33 @@ Two rules keep this reliable:
 ### 2. Design the pages in SwiftUI
 
 [`Frames`](Template/Frames/) is a second app in the same project. It's where the design work happens, the work you
-would do in Photoshop or Figma. Each page is a view:
+would do in Photoshop or Figma, in [`Pages.swift`](Template/Frames/Pages.swift):
 
 ```swift
-FeaturePage(title: String(localized: "Every detail before you go"),
-            subtitle: String(localized: "Distance, elevation and time at a glance."),
-            palette: .dusk, screen: raw.image("02-Detail"))
+Headline(AttributedString(localized: "Know every **climb**", table: "Frames"))
+    .position(x: x(3, 660), y: 560)
+Phone(screen: raw.image("03-Lake"), width: 1000)
+    .position(x: x(3, 780), y: 1940)
+PopOut(width: 380, scale: 2.3, angle: -3) { ElevationChart(trail: Trail.find("silverlake")) }
+    .position(x: x(3, 600), y: 2330)
 ```
 
-- **Translations:** captions come from a String Catalog, so they go through the same translation workflow as the
-  app. A new language is a new column, not a new design file.
+Things that are hard in a design tool and easy here:
+
+- **One scene, cut into pages.** The pages are designed as one wide canvas: the contour map, the dotted trail and the
+  sticker sitting on a page edge run on from one screenshot to the next. Each page is the same view, shifted and
+  clipped. In a design tool that's a fragile row of artboards. Here it's one `offset`.
+- **The app's real views, popping out of the phone.** Frames compiles the app's own SwiftUI files, so the floating
+  cards are the real `TrailRow`, `StatTile` and `ElevationChart`, enlarged as vectors and translated. They never go
+  stale, and they're never a blurry crop.
+- **Translators choose the highlighted words.** A caption is Markdown in the String Catalog, `"Know every
+  **climb**"`, and the bold words are drawn in the accent color. Spanish highlights `**subida**` on its own.
 - **Long languages:** headlines wrap and shrink instead of getting cut off. German and Finnish get checked by the
   layout, not by me squinting at 14 files.
 - **The device frame is drawn in code** ([`DeviceFrame.swift`](Template/Frames/DeviceFrame.swift)), so it's sharp at
   any size and there's no Apple artwork to license or keep updated.
+- **Generated art.** The contour lines are computed from a few imaginary hills with marching squares
+  ([`TopoMap.swift`](Template/SampleApp/TopoMap.swift)), and the app uses the same view in its headers.
 - **Run the Frames app** and you get every page side by side in a gallery. That's my design canvas, with SwiftUI
   previews for free.
 
@@ -127,8 +140,9 @@ the App Store asks for, and writes the PNG itself:
 ```swift
 let renderer = ImageRenderer(content: pages.page(number).frame(width: 1320, height: 2868))
 renderer.scale = 1
+renderer.isOpaque = true
 renderer.proposedSize = ProposedViewSize(width: 1320, height: 2868)
-try renderer.uiImage?.pngData()?.write(to: url)
+// Then flattened to 8-bit sRGB with no alpha before it's written (see the weird problems below).
 ```
 
 The `frame` lane launches Frames with `simctl` once per language, passing the language and two folders: where the raw
@@ -165,6 +179,11 @@ comes from one simulator, whatever its own screen size.
 **A 30-minute run that took hours.** Under a US-ASCII locale, xcpretty crashed on translated test output. fastlane
 read that as a failed run and retried every language. Two lines at the top of the Fastfile force UTF-8 for fastlane
 and every child process.
+
+**Seams between pages.** My first panorama had a visible color step at some page edges. The gradient math was
+right; `ImageRenderer` wrote some pages as 16-bit wide-color PNGs and others as 8-bit sRGB, depending on what was on
+them. Every page is now redrawn into an opaque 8-bit sRGB image before it's saved, which also removes the alpha
+channel App Store Connect rejects. The renderer also ignores `rotation3DEffect`, so the phones tilt in 2D.
 
 **One broken capture shouldn't cost every language.** If a raw screen is missing, Frames falls back to the English
 one, then to an obvious grey placeholder. The run finishes, and the gap is easy to spot.
