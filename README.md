@@ -43,6 +43,12 @@ the same captures and the same translations. Pick one with `bundle exec fastlane
 
 **Bold** is the one at the top: one landscape across every page, tilted phones, and the app's views popping out.
 
+If human and bold look like one long picture, that's on purpose. **Each is drawn as one wide scene and cut into four
+screenshots.** The App Store shows your screenshots side by side, in search results and on your product page. When a
+shape or a phone runs off the edge of one, people swipe to see where it goes, and the four read as one story instead
+of four separate ads. You still upload four normal PNGs; they just line up. Sober is the opposite on purpose: every
+page stands alone, which suits a quiet, product-first look.
+
 ## The idea
 
 **Screenshots are just another view.** I already build complex interfaces in SwiftUI that adapt to every language
