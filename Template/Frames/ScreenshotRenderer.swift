@@ -16,13 +16,14 @@ enum ScreenshotRenderer {
                 let size = set.pixelSize
                 let renderer = ImageRenderer(content: pages.page(number).frame(width: size.width, height: size.height))
                 renderer.scale = 1
+                renderer.isOpaque = true
                 renderer.proposedSize = ProposedViewSize(size)
                 let path = "\(folder)/\(set.outputName)-\(String(format: "%02d", number)).png"
                 // Right after launch the first render can come back empty; give it a moment and try again.
-                var data = renderer.uiImage?.pngData()
+                var data = renderer.uiImage.map { appStorePNG($0, size: size) }
                 for _ in 0..<3 where data == nil {
                     try? await Task.sleep(for: .milliseconds(300))
-                    data = renderer.uiImage?.pngData()
+                    data = renderer.uiImage.map { appStorePNG($0, size: size) }
                 }
                 do {
                     guard let data else { throw CocoaError(.fileWriteUnknown) }
@@ -35,5 +36,15 @@ enum ScreenshotRenderer {
             }
         }
         return failures
+    }
+
+    /// 8-bit sRGB with no alpha channel. ImageRenderer picks 16-bit wide color for some pages and not others, so the
+    /// same color looked different across a page edge, and App Store Connect rejects screenshots with alpha.
+    private static func appStorePNG(_ image: UIImage, size: CGSize) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: size, format: format).pngData { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 }
