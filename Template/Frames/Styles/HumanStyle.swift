@@ -34,29 +34,29 @@ struct HumanScene: View {
                 .position(x: x(1, 660), y: 2500)
 
             // 2. A detail screen, a soft shape behind it that runs into page 3.
-            HumanHeadline(AttributedString(localized: "Every detail, *before you go*", table: "Frames"))
-                .position(x: x(2, 660), y: 480)
-            Blob(seed: 2).fill(HumanPalette.sage).frame(width: 1100, height: 1000).position(x: x(2, 1180), y: 1400)
-            Phone(screen: raw.image("02-Detail"), width: 960, shadow: 0.15)
-                .position(x: x(2, 640), y: 1990)
+            HumanHeadline(AttributedString(localized: "Every detail, *before you go*", table: "Frames"), size: 116)
+                .position(x: x(2, 660), y: 450)
+            Blob(seed: 2).fill(HumanPalette.sage).frame(width: 1100, height: 1000).position(x: x(2, 1180), y: 1150)
+            Phone(screen: raw.image("02-Detail"), width: 1060, shadow: 0.15)
+                .position(x: x(2, 640), y: 1890)
 
             // 3. The app's own chart, flat, in front of the screen it comes from.
-            HumanHeadline(AttributedString(localized: "Know every *climb*", table: "Frames"))
-                .position(x: x(3, 660), y: 480)
-            Blob(seed: 5).fill(HumanPalette.butter).frame(width: 700, height: 640).position(x: x(3, 80), y: 2700)
-            Phone(screen: raw.image("03-Lake"), width: 800, shadow: 0.15)
-                .position(x: x(3, 450), y: 2010)
-            PopOut(width: 380, scale: 2.1, shadow: 0.15) { ElevationChart(trail: Trail.find("silverlake")) }
-                .position(x: x(3, 440), y: 2430)
+            HumanHeadline(AttributedString(localized: "Know every *climb*", table: "Frames"), size: 116)
+                .position(x: x(3, 660), y: 450)
+            Blob(seed: 5).fill(HumanPalette.butter).frame(width: 760, height: 700).position(x: x(3, 80), y: 2450)
+            Phone(screen: raw.image("03-Lake"), width: 880, shadow: 0.15)
+                .position(x: x(3, 470), y: 1690)
+            PopOut(width: 380, scale: 2.2, shadow: 0.15) { ElevationChart(trail: Trail.find("silverlake")) }
+                .position(x: x(3, 450), y: 2160)
 
             // 4. Two phones: one sits on the edge between pages 3 and 4, half on each.
-            HumanHeadline(AttributedString(localized: "From easy strolls *to summit days*", table: "Frames"))
-                .position(x: x(4, 660), y: 480)
-            Blob(seed: 3).fill(HumanPalette.clay).frame(width: 760, height: 720).position(x: x(4, 1020), y: 1250)
-            Phone(screen: raw.image("04-Peak"), width: 860, shadow: 0.15)
-                .position(x: x(4, 0), y: 2260)
-            Phone(screen: raw.image("01-List"), width: 840, shadow: 0.15)
-                .position(x: x(4, 820), y: 1980)
+            HumanHeadline(AttributedString(localized: "From easy strolls *to summit days*", table: "Frames"), size: 116)
+                .position(x: x(4, 660), y: 450)
+            Blob(seed: 3).fill(HumanPalette.clay).frame(width: 800, height: 760).position(x: x(4, 1020), y: 1020)
+            Phone(screen: raw.image("04-Peak"), width: 900, shadow: 0.15)
+                .position(x: x(4, 0), y: 1950)
+            Phone(screen: raw.image("01-List"), width: 900, shadow: 0.15)
+                .position(x: x(4, 800), y: 1800)
         }
     }
 }
