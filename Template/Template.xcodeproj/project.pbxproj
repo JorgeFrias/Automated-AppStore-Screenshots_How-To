@@ -22,8 +22,18 @@
 		AA0000000000000000000013 /* Frames.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Frames.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AA0000000000000000000024 /* Exceptions for "SampleApp" folder in "Frames" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TrailheadApp.swift,
+			);
+			target = AA0000000000000000000401 /* Frames */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000021 /* SampleApp */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SampleApp; sourceTree = "<group>"; };
+		AA0000000000000000000021 /* SampleApp */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA0000000000000000000024 /* Exceptions for "SampleApp" folder in "Frames" target */, ); path = SampleApp; sourceTree = "<group>"; };
 		AA0000000000000000000022 /* SampleAppSnapshots */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SampleAppSnapshots; sourceTree = "<group>"; };
 		AA0000000000000000000023 /* Frames */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Frames; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -113,6 +123,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				AA0000000000000000000023 /* Frames */,
+				AA0000000000000000000021 /* SampleApp */,
 			);
 			name = Frames;
 			productName = Frames;
