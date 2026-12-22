@@ -13,20 +13,11 @@ enum ScreenshotRenderer {
         for set in ScreenshotSet.allCases {
             let pages = ScreenshotPages(set: set)
             for number in 1...ScreenshotPages.count {
-                let size = set.pixelSize
-                let renderer = ImageRenderer(content: pages.page(number).frame(width: size.width, height: size.height))
-                renderer.scale = 1
-                renderer.isOpaque = true
-                renderer.proposedSize = ProposedViewSize(size)
                 let path = "\(folder)/\(set.outputName)-\(String(format: "%02d", number)).png"
-                // Right after launch the first render can come back empty; give it a moment and try again.
-                var data = renderer.uiImage.map { appStorePNG($0, size: size) }
-                for _ in 0..<3 where data == nil {
-                    try? await Task.sleep(for: .milliseconds(300))
-                    data = renderer.uiImage.map { appStorePNG($0, size: size) }
-                }
                 do {
-                    guard let data else { throw CocoaError(.fileWriteUnknown) }
+                    guard let data = await png(of: pages.page(number), size: set.pixelSize) else {
+                        throw CocoaError(.fileWriteUnknown)
+                    }
                     try data.write(to: URL(fileURLWithPath: path))
                     print("FramesRender: wrote \(path)")
                 } catch {
@@ -36,6 +27,20 @@ enum ScreenshotRenderer {
             }
         }
         return failures
+    }
+
+    /// The page as an App Store PNG, or nil if `ImageRenderer` never produced an image.
+    private static func png(of page: some View, size: CGSize) async -> Data? {
+        let renderer = ImageRenderer(content: page.frame(width: size.width, height: size.height))
+        renderer.scale = 1
+        renderer.isOpaque = true
+        renderer.proposedSize = ProposedViewSize(size)
+        // Right after launch the first render can come back empty; give it a moment and try again.
+        for attempt in 0...3 {
+            if attempt > 0 { try? await Task.sleep(for: .milliseconds(300)) }
+            if let image = renderer.uiImage { return appStorePNG(image, size: size) }
+        }
+        return nil
     }
 
     /// 8-bit sRGB with no alpha channel. ImageRenderer picks 16-bit wide color for some pages and not others, so the

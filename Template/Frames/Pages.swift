@@ -73,6 +73,42 @@ struct StatPopOut: View {
 
 // MARK: - Building blocks every style uses
 
+/// A scene designed `ScreenshotPages.count` pages wide. `x(page, offset)` places things relative to a page's left edge.
+protocol PanoramaScene: View {
+    var pageWidth: CGFloat { get }
+}
+
+extension PanoramaScene {
+    func x(_ page: Int, _ offset: CGFloat) -> CGFloat { CGFloat(page - 1) * pageWidth + offset }
+}
+
+extension Path {
+    /// A smooth Catmull-Rom curve through every point. `closed` runs it back round to the first point.
+    init(catmullRomThrough points: [CGPoint], closed: Bool = false) {
+        self.init()
+        let count = points.count
+        func point(_ i: Int) -> CGPoint { closed ? points[(i + count) % count] : points[min(max(i, 0), count - 1)] }
+        move(to: points[0])
+        for i in 0..<(closed ? count : count - 1) {
+            let p0 = point(i - 1), p1 = point(i), p2 = point(i + 1), p3 = point(i + 2)
+            addCurve(to: p2, control1: CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6),
+                     control2: CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
+        }
+        if closed { closeSubpath() }
+    }
+}
+
+extension AttributedString {
+    /// Applies `style` to the words the String Catalog marks with `intent`: **bold** or *italic* in its Markdown.
+    func styling(_ intent: InlinePresentationIntent, _ style: (inout AttributedSubstring) -> Void) -> AttributedString {
+        var styled = self
+        for run in styled.runs where run.inlinePresentationIntent?.contains(intent) == true {
+            style(&styled[run.range])
+        }
+        return styled
+    }
+}
+
 struct Laurel: View {
     let title: String
     let subtitle: String

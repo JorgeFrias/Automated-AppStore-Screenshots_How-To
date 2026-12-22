@@ -1,12 +1,9 @@
 import SwiftUI
 
 /// Bold: one deep-green landscape across every page, tilted phones and the app's views popping out.
-/// `x(page, offset)` places things relative to a page's left edge.
-struct BoldScene: View {
+struct BoldScene: PanoramaScene {
     let raw: RawScreenshots
     let pageWidth: CGFloat
-
-    private func x(_ page: Int, _ offset: CGFloat) -> CGFloat { CGFloat(page - 1) * pageWidth + offset }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -95,21 +92,9 @@ struct TrailPath: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            curve.stroke(accent, style: StrokeStyle(lineWidth: 16, lineCap: .round, dash: [0.1, 42]))
+            Path(catmullRomThrough: points).stroke(accent, style: StrokeStyle(lineWidth: 16, lineCap: .round, dash: [0.1, 42]))
             ForEach(pins, id: \.self) { marker("mappin.circle.fill", at: points[$0]) }
             marker("flag.circle.fill", at: points[points.count - 1])
-        }
-    }
-
-    /// Catmull-Rom through every point.
-    private var curve: Path {
-        Path { path in
-            path.move(to: points[0])
-            for i in 0..<(points.count - 1) {
-                let p0 = points[max(i - 1, 0)], p1 = points[i], p2 = points[i + 1], p3 = points[min(i + 2, points.count - 1)]
-                path.addCurve(to: p2, control1: CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6),
-                              control2: CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
-            }
         }
     }
 
@@ -130,19 +115,11 @@ struct BoldHeadline: View {
     init(_ text: AttributedString) { self.text = text }
 
     var body: some View {
-        Text(styled)
+        Text(text.styling(.stronglyEmphasized) { $0.foregroundColor = accent })
             .font(.system(size: 150, weight: .heavy, design: .rounded))
             .foregroundStyle(.white)
             .lineLimit(3)
             .minimumScaleFactor(0.6)
             .frame(width: 1120, height: 520, alignment: .topLeading)
-    }
-
-    private var styled: AttributedString {
-        var styled = text
-        for run in styled.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
-            styled[run.range].foregroundColor = accent
-        }
-        return styled
     }
 }

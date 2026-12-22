@@ -1,12 +1,10 @@
 import SwiftUI
 
 /// Human: warm paper, serif type with an italic word or two, soft hand-made shapes, and phones that cross from one
-/// page into the next. `x(page, offset)` places things relative to a page's left edge.
-struct HumanScene: View {
+/// page into the next.
+struct HumanScene: PanoramaScene {
     let raw: RawScreenshots
     let pageWidth: CGFloat
-
-    private func x(_ page: Int, _ offset: CGFloat) -> CGFloat { CGFloat(page - 1) * pageWidth + offset }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -80,21 +78,13 @@ struct HumanHeadline: View {
     }
 
     var body: some View {
-        Text(styled)
+        Text(text.styling(.emphasized) { $0.font = .system(size: size, design: .serif).italic() })
             .font(.system(size: size, design: .serif))
             .foregroundStyle(HumanPalette.ink)
             .multilineTextAlignment(.center)
             .lineLimit(3)
             .minimumScaleFactor(0.7)
             .frame(width: 1100, height: 2.6 * size, alignment: .top)
-    }
-
-    private var styled: AttributedString {
-        var styled = text
-        for run in styled.runs where run.inlinePresentationIntent?.contains(.emphasized) == true {
-            styled[run.range].font = .system(size: size, design: .serif).italic()
-        }
-        return styled
     }
 }
 
@@ -110,15 +100,6 @@ struct Blob: Shape {
             let reach = 0.8 + 0.2 * sin(seed * 1.7 + Double(i) * 2.3)
             return CGPoint(x: center.x + rect.width / 2 * reach * cos(angle), y: center.y + rect.height / 2 * reach * sin(angle))
         }
-        var path = Path()
-        path.move(to: points[0])
-        // Closed Catmull-Rom: a smooth curve through every point, back to the first.
-        for i in 0..<lobes {
-            let p0 = points[(i + lobes - 1) % lobes], p1 = points[i], p2 = points[(i + 1) % lobes], p3 = points[(i + 2) % lobes]
-            path.addCurve(to: p2, control1: CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6),
-                          control2: CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
-        }
-        path.closeSubpath()
-        return path
+        return Path(catmullRomThrough: points, closed: true)
     }
 }

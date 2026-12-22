@@ -17,34 +17,14 @@ struct TopoMap: Shape {
     var cell: CGFloat = 12
 
     func path(in rect: CGRect) -> Path {
-        let columns = Int(rect.width / cell) + 2
-        let rows = Int(rect.height / cell) + 2
-        var heights = [CGFloat](repeating: 0, count: columns * rows)
-        for row in 0..<rows {
-            for column in 0..<columns {
-                heights[row * columns + column] = height(at: CGPoint(x: CGFloat(column) * cell, y: CGFloat(row) * cell), in: rect)
-            }
-        }
-        let top = heights.max() ?? 1
-
+        let grid = heightGrid(in: rect)
+        let top = grid.heights.max() ?? 1
         var path = Path()
         for level in 1...levels {
             let threshold = top * CGFloat(level) / CGFloat(levels + 1)
-            for row in 0..<(rows - 1) {
-                for column in 0..<(columns - 1) {
-                    let corners = [(column, row), (column + 1, row), (column + 1, row + 1), (column, row + 1)]
-                    let values = corners.map { heights[$0.1 * columns + $0.0] }
-                    // Where the contour crosses each edge of the cell: top, right, bottom, left.
-                    var crossings: [CGPoint] = []
-                    for edge in 0..<4 {
-                        let a = values[edge], b = values[(edge + 1) % 4]
-                        guard (a < threshold) != (b < threshold) else { continue }
-                        let t = (threshold - a) / (b - a)
-                        assert((0...1).contains(t), "A crossing must lie on its edge")
-                        let p = corners[edge], q = corners[(edge + 1) % 4]
-                        crossings.append(CGPoint(x: rect.minX + (CGFloat(p.0) + t * CGFloat(q.0 - p.0)) * cell,
-                                                 y: rect.minY + (CGFloat(p.1) + t * CGFloat(q.1 - p.1)) * cell))
-                    }
+            for row in 0..<(grid.rows - 1) {
+                for column in 0..<(grid.columns - 1) {
+                    let crossings = crossings(of: threshold, inCellAt: (column, row), of: grid, in: rect)
                     // Two crossings make one segment; a saddle has four and makes two.
                     for pair in stride(from: 0, to: crossings.count - 1, by: 2) {
                         path.move(to: crossings[pair])
@@ -54,6 +34,46 @@ struct TopoMap: Shape {
             }
         }
         return path
+    }
+
+    /// The terrain's height every `cell` points, row by row.
+    private struct HeightGrid {
+        let columns: Int
+        let rows: Int
+        let heights: [CGFloat]
+
+        subscript(_ corner: (column: Int, row: Int)) -> CGFloat { heights[corner.row * columns + corner.column] }
+    }
+
+    private func heightGrid(in rect: CGRect) -> HeightGrid {
+        let columns = Int(rect.width / cell) + 2
+        let rows = Int(rect.height / cell) + 2
+        var heights = [CGFloat](repeating: 0, count: columns * rows)
+        for row in 0..<rows {
+            for column in 0..<columns {
+                heights[row * columns + column] = height(at: CGPoint(x: CGFloat(column) * cell, y: CGFloat(row) * cell), in: rect)
+            }
+        }
+        return HeightGrid(columns: columns, rows: rows, heights: heights)
+    }
+
+    /// Where the contour at `threshold` crosses each edge of one grid cell: top, right, bottom, left.
+    private func crossings(of threshold: CGFloat, inCellAt cell: (column: Int, row: Int), of grid: HeightGrid,
+                           in rect: CGRect) -> [CGPoint] {
+        let (column, row) = cell
+        let corners = [(column, row), (column + 1, row), (column + 1, row + 1), (column, row + 1)]
+        let values = corners.map { grid[$0] }
+        var crossings: [CGPoint] = []
+        for edge in 0..<4 {
+            let a = values[edge], b = values[(edge + 1) % 4]
+            guard (a < threshold) != (b < threshold) else { continue }
+            let t = (threshold - a) / (b - a)
+            assert((0...1).contains(t), "A crossing must lie on its edge")
+            let p = corners[edge], q = corners[(edge + 1) % 4]
+            crossings.append(CGPoint(x: rect.minX + (CGFloat(p.0) + t * CGFloat(q.0 - p.0)) * self.cell,
+                                     y: rect.minY + (CGFloat(p.1) + t * CGFloat(q.1 - p.1)) * self.cell))
+        }
+        return crossings
     }
 
     private func height(at point: CGPoint, in rect: CGRect) -> CGFloat {
