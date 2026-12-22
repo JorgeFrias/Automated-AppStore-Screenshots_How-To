@@ -16,6 +16,9 @@ scheme("SampleAppSnapshots")
 output_directory("./fastlane/raw-screenshots")
 clear_previous_screenshots(true)
 
+# Light mode on every run, whatever the simulator was left in.
+dark_mode(false)
+
 # 9:41, full battery and signal.
 override_status_bar(true)
 

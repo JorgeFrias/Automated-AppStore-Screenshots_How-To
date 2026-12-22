@@ -16,9 +16,25 @@ final class SnapshotTests: XCTestCase {
         app.launch()
 
         snapshot("01-List")
-
-        app.buttons["trail.eagle-point"].tap()
-        XCTAssertTrue(app.navigationBars["Eagle Point Summit"].waitForExistence(timeout: 5))
+        openTrail("eagle-point", named: "Eagle Point Summit", in: app)
         snapshot("02-Detail")
+        goBack(in: app)
+        openTrail("silverlake", named: "Silverlake Trail", in: app)
+        snapshot("03-Lake")
+        goBack(in: app)
+        openTrail("lantern-peak", named: "Lantern Peak", in: app)
+        snapshot("04-Peak")
+    }
+
+    /// Trail names aren't translated, so the navigation bar title is the same in every language.
+    private func openTrail(_ id: String, named name: String, in app: XCUIApplication) {
+        app.buttons["trail.\(id)"].tap()
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+    }
+
+    /// The back button's label is translated, so tap it by position.
+    private func goBack(in app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["trail.cedar-ridge"].waitForExistence(timeout: 5))
     }
 }

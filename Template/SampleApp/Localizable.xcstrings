@@ -62,6 +62,16 @@
         }
       }
     },
+    "Elevation profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de altitud"
+          }
+        }
+      }
+    },
     "Family friendly": {
       "localizations": {
         "es": {

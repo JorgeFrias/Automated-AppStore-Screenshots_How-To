@@ -17,6 +17,7 @@ struct TrailDetailView: View {
                     StatTile(title: "Difficulty", systemImage: "gauge.with.dots.needle.50percent",
                              value: String(localized: trail.difficulty.label))
                 }
+                ElevationChart(trail: trail)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Highlights").font(.title3.bold())
                     FlowRow(items: trail.highlights)
@@ -42,6 +43,11 @@ struct TrailDetailView: View {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(trail.tint.gradient)
                 .frame(height: 220)
+                .overlay {
+                    TopoMap(peaks: [.init(x: 0.85, y: 0.3, radius: 0.22), .init(x: 0.35, y: 0.95, radius: 0.3, height: 0.6)])
+                        .stroke(.white.opacity(0.18), lineWidth: 1)
+                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                }
                 .overlay(alignment: .topTrailing) {
                     Image(systemName: trail.symbol)
                         .font(.system(size: 120, weight: .bold))
