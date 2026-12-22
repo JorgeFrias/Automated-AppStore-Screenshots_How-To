@@ -54,6 +54,8 @@ platform :ios do
                "-RawScreenshots", RAW, "-FramesRender", output, "-FramesStyle", options[:style] || "bold", log: false)
       failed = log.lines.grep(/FramesRender: failed/)
       UI.user_error!("#{language}:\n#{failed.join}") unless failed.empty?
+      # No "finished" line means Frames stopped part-way (a crash, say), so some pages are missing.
+      UI.user_error!("#{language}: Frames stopped before writing every page:\n#{log.lines.last(20).join}") unless log.include?("FramesRender: finished")
       UI.success("#{language}: #{log.scan('FramesRender: wrote').count} screenshots")
     end
   end

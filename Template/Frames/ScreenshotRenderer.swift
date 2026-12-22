@@ -26,6 +26,8 @@ enum ScreenshotRenderer {
                 }
             }
         }
+        // The lane only trusts a run that gets this far: a crash part-way through never prints it.
+        print("FramesRender: finished")
         return failures
     }
 
